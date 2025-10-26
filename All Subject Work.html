@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>📚 Study Hub v4.1</title>
+  <style>
+    :root {
+      --fade-duration: 1000ms;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom right, #001f3f, #003366);
+      color: white;
+      text-align: center;
+      animation: fadeIn var(--fade-duration) ease forwards;
+      opacity: 0;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    h1 {
+      font-size: 2.8em;
+      margin-top: 40px;
+      text-shadow: 0 0 10px #00ffff;
+    }
+
+    h2 {
+      font-weight: normal;
+      margin-bottom: 10px;
+      font-size: 1.4em;
+      color: #ccc;
+    }
+
+    .version {
+      font-size: 0.9em;
+      margin-bottom: 30px;
+      color: #aaa;
+    }
+
+    .button-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding: 30px;
+    }
+
+    .subject-btn, .book-btn, .chapter-btn, .nav-btn {
+      background-color: #0074D9;
+      border: none;
+      padding: 20px 30px;
+      font-size: 1.2em;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      color: white;
+      min-width: 160px;
+    }
+
+    .subject-btn:hover, .book-btn:hover, .chapter-btn:hover, .nav-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #00ffff;
+    }
+
+    .featured-btn {
+      background-color: #2ECC40;
+      color: white;
+      font-weight: bold;
+      margin: 20px auto;
+      display: block;
+      padding: 15px 25px;
+      border-radius: 10px;
+      font-size: 1.1em;
+      box-shadow: 0 0 10px #2ECC40;
+      cursor: pointer;
+    }
+
+    .page {
+      display: none;
+      opacity: 0;
+      transition: opacity var(--fade-duration) ease;
+    }
+
+    .page.active {
+      display: block;
+      opacity: 1;
+    }
+
+    .nav-row {
+      margin-top: 40px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .footer {
+      margin-top: 40px;
+      font-size: 0.9em;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+  <button class="featured-btn" onclick="activateFeatured()">🟢 SHOW FEATURED SUBJECT</button>
+
+  <div id="main-page" class="page active">
+    <h1>📚 Study Hub</h1>
+    <h2>✨Made by Abhishek✨</h2>
+    <div class="version">Version 4.1</div>
+
+    <div class="button-grid">
+      <button class="subject-btn" onclick="openBooks('english')">📘 English</button>
+      <button class="subject-btn" onclick="openBooks('hindi')">📖 Hindi</button>
+      <button class="subject-btn" onclick="openChapters('sanskrit')">📜 Sanskrit</button>
+      <button class="subject-btn" onclick="openChapters('maths')">📐 Maths</button>
+      <button class="subject-btn" onclick="openChapters('science')">🧪 Science</button>
+      <button class="subject-btn" onclick="openBooks('sst')">🌍 SST</button>
+    </div>
+
+    <div class="footer">✨ Modular. Branded. Built for clarity. ✨</div>
+  </div>
+
+  <div id="book-page" class="page"></div>
+  <div id="chapter-page" class="page"></div>
+
+  <script>
+    const fadeDuration = 1000;
+
+    function showPage(id) {
+      const target = document.getElementById(id);
+      document.querySelectorAll('.page').forEach(p => {
+        if (p.id !== id && p.classList.contains('active')) {
+          p.classList.remove('active');
+          p.style.opacity = '0';
+          setTimeout(() => p.style.display = 'none', fadeDuration);
+        }
+      });
+
+      setTimeout(() => {
+        target.style.display = 'block';
+        setTimeout(() => {
+          target.classList.add('active');
+          target.style.opacity = '1';
+        }, 50);
+      }, fadeDuration);
+    }
+
+    function openBooks(subject) {
+      showPage('book-page');
+      const page = document.getElementById('book-page');
+      page.innerHTML = `<h2>📚 ${capitalize(subject)} Books</h2>`;
+
+      const grid = document.createElement('div');
+      grid.className = 'button-grid';
+
+      let books = [];
+      if (subject === 'english') books = ['Honeydew', 'It So Happened'];
+      if (subject === 'hindi') books = ['वसंत', 'भारत की खोज'];
+      if (subject === 'sst') books = ['Geography', 'History', 'Civics'];
+
+      books.forEach(book => {
+        const btn = document.createElement('button');
+        btn.className = 'book-btn';
+        btn.textContent = book;
+        btn.onclick = () => openChapters(subject, book);
+        grid.appendChild(btn);
+      });
+
+      page.appendChild(grid);
+      page.appendChild(createNavRow('main-page'));
+    }
+
+    function openChapters(subject, book = null) {
+      showPage('chapter-page');
+      const page = document.getElementById('chapter-page');
+      page.innerHTML = `<h2>📖 ${book ? book : capitalize(subject)} Chapters</h2>`;
+
+      const grid = document.createElement('div');
+      grid.className = 'button-grid';
+
+      let chapters = [];
+
+      if (subject === 'english' && book === 'Honeydew') {
+        chapters = [
+          { name: 'Lesson 4', link: 'https://www.mediafire.com/file/r3jtc3c258jtz8k/Honeydew+Ch-4.pdf/file' },
+          { name: 'Lesson 6' },
+          { name: 'Poem: The School Boy' }
+        ];
+      }
+
+      if (subject === 'english' && book === 'It So Happened') {
+        chapters = [
+          { name: 'Lesson 1' },
+          { name: 'Lesson 2' }
+        ];
+      }
+
+      if (subject === 'hindi' && book === 'वसंत') {
+        chapters = [
+          { name: 'पाठ 8', link: 'https://www.mediafire.com/file/5frrvx3jt4bzah6/वसंत+पाठ+8.pdf/file' },
+          { name: 'पाठ 9' },
+          { name: 'पाठ 10' }
+        ];
+      }
+
+      if (subject === 'hindi' && book === 'भारत की खोज') {
+        chapters = [];
+      }
+
+      if (subject === 'maths') {
+        chapters = [
+          { name: 'Chapter 7', link: 'https://www.mediafire.com/file/qetvtydmjurrq02/Maths+7.pdf/file' },
+          { name: 'Chapter 8', link: 'https://www.mediafire.com/file/1xpzz3vjnjr7f4v/Maths+8.pdf/file' },
+          { name: 'Chapter 9', link: 'https://www.mediafire.com/file/fo75j7o57a0kvep/Maths+9.pdf/file' }
+        ];
+      }
+
+      if (subject === 'science') {
+        chapters = [
+          { name: 'Chapter 6', link: 'https://www.mediafire.com/file/bor21yx744jb1u4/SCIENCE+CH+6.pdf/file' },
+          { name: 'Chapter 7' },
+          { name: 'Chapter 8' }
+        ];
+      }
+
+      if (subject === 'sanskrit') {
+        chapters = [
+          { name: 'अष्टमः पाठः', link: 'https://www.mediafire.com/file/j2qm8fer2uxpcth/Sanskrit+ch-8.pdf/file' },
+          { name: 'नवमः पाठः' },
+          { name: 'दशमः पाठः' }
+        ];
+      }
+
+      if (chapters.length === 0) {
+        const msg = document.createElement('div');
+        msg.textContent = '🚫 No data available';
+        msg.style.marginTop = '20px';
+        msg.style.color = 'red';
+        page.appendChild(msg);
+      } else {
+        chapters.forEach(ch => {
+          const btn = document.createElement('button');
+          btn.className = 'chapter-btn';
+          btn.textContent = ch.name;
+          btn.onclick = () => {
+            if (ch.link) {
+              window.open(ch.link, "_blank");
+            } else {
+              alert('No data yet');
+            }
+          };
+          grid.appendChild(btn);
+        });
+        page.appendChild(grid);
+      }
+
+      page.appendChild(createNavRow(book ? 'book-page' : 'main-page'));
+    }
+
+    function createNavRow(backTarget) {
+      const row = document.createElement('div');
+      row.className = 'nav-row';
+
+      const backBtn = document.createElement('button');
+      backBtn.className = 'nav-btn';
+      backBtn.textContent = '🔙 BACK';
+      backBtn.onclick = () => showPage(backTarget);
+      row.appendChild(backBtn);
+
+      return row;
+    }
+
+    function capitalize(text) {
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function activateFeatured() {
+      const confirmMsg = "⚠️ IF YOU CLICK OK THEN YOU ARE ONLY ABLE TO SEE THE SUBJECTS WHICH HAVE PDF BUT YOU CAN'T RETURN BACK.";
+      if (!confirm(confirmMsg)) return;
+
+      showPage('main-page');
+      const grid = document.querySelector('#main-page .button-grid');
+      grid.innerHTML = ''; // Clear all buttons
+
+      const subjectsWithPDF = [
+        { name: 'English', onclick: () => openBooks('english') },
+        { name: 'Hindi', onclick: () => openBooks('hindi') },
+        { name: 'Sanskrit', onclick: () => openChapters('sanskrit') },
+        { name: 'Maths', onclick: () => openChapters('maths') },
+        { name: 'Science', onclick: () => openChapters('science') }
+      ];
+
+      subjectsWithPDF.forEach(sub => {
+        const btn = document.createElement('button');
+        btn.className = 'subject-btn';
+        btn.style.backgroundColor = '#2ECC40';
+        btn.textContent = `📗 ${sub.name}`;
+        btn.onclick = sub.onclick;
+        grid.appendChild(btn);
+      });
+
+      // Lock the view
+      document.querySelector('.footer').style.display = 'none';
+      const featuredBtn = document.querySelector('.featured-btn');
+      if (featuredBtn) featuredBtn.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
